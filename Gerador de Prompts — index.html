@@ -1,0 +1,439 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Gerador de Prompts para Afiliados</title>
+<style>
+  :root{
+    --bg:#FFF7ED; --card:#FFFFFF; --ink:#1C1917; --muted:#78716C;
+    --orange:#EA580C; --orange-d:#C2410C; --amber:#F59E0B; --green:#15803D;
+    --line:#E7E5E4; --soft:#FFEDD5; --radius:16px;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;background:var(--bg);color:var(--ink);line-height:1.55}
+  .wrap{max-width:760px;margin:0 auto;padding:0 16px 64px}
+  header{background:linear-gradient(135deg,#EA580C,#F59E0B);color:#fff;padding:28px 16px 22px;text-align:center;border-radius:0 0 24px 24px}
+  header h1{font-size:26px;line-height:1.2;letter-spacing:-.5px}
+  header p{opacity:.95;font-size:15px;margin-top:6px}
+  .badge{display:inline-block;background:rgba(255,255,255,.22);border:1px solid rgba(255,255,255,.4);padding:3px 10px;border-radius:999px;font-size:12px;font-weight:700;margin-bottom:10px}
+  nav{display:flex;gap:8px;margin:18px 0 4px}
+  nav button{flex:1;padding:12px 6px;border-radius:12px;border:1px solid var(--line);background:#fff;font-size:14px;font-weight:700;color:var(--muted);cursor:pointer}
+  nav button.active{background:var(--ink);color:#fff;border-color:var(--ink)}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:18px;margin-top:14px;box-shadow:0 1px 3px rgba(0,0,0,.05)}
+  .card h2{font-size:17px;margin-bottom:4px}
+  .card .sub{color:var(--muted);font-size:13.5px;margin-bottom:12px}
+  label{display:block;font-size:13px;font-weight:700;margin:12px 0 5px}
+  input[type=text],input[type=url],textarea,select{width:100%;padding:12px;border:1px solid var(--line);border-radius:10px;font-size:15px;font-family:inherit;background:#FFFBF5}
+  textarea{resize:vertical;min-height:64px}
+  input:focus,textarea:focus,select:focus{outline:2px solid var(--amber);border-color:var(--amber)}
+  .row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .hint{font-size:12.5px;color:var(--muted);margin-top:5px}
+  .btn{display:inline-block;width:100%;padding:14px;border:none;border-radius:12px;background:var(--orange);color:#fff;font-size:16px;font-weight:800;cursor:pointer;margin-top:16px}
+  .btn:hover{background:var(--orange-d)}
+  .btn.ghost{background:#fff;color:var(--orange);border:2px solid var(--orange);margin-top:10px}
+  .btn.small{width:auto;padding:8px 14px;font-size:13px;margin-top:0}
+  .btn.green{background:var(--green)}
+  .tag{display:inline-block;background:var(--soft);color:var(--orange-d);font-size:12px;font-weight:800;padding:3px 9px;border-radius:999px;margin-bottom:8px}
+  .scene{border:1px solid var(--line);border-radius:12px;padding:14px;margin-top:12px;background:#FFFBF5}
+  .scene h3{font-size:15px}
+  .scene .lbl{font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.5px;color:var(--muted);margin-top:10px}
+  .scene p{font-size:14.5px;white-space:pre-wrap;word-break:break-word}
+  .scene .prompt{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:13px;background:#1C1917;color:#FDE68A;border-radius:10px;padding:12px;white-space:pre-wrap;word-break:break-word}
+  .copyrow{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+  .copybtn{padding:8px 12px;border-radius:9px;border:1px solid var(--line);background:#fff;font-size:13px;font-weight:700;cursor:pointer}
+  .copybtn:hover{border-color:var(--orange);color:var(--orange)}
+  .copybtn.done{background:var(--green);color:#fff;border-color:var(--green)}
+  .empty{color:var(--muted);text-align:center;padding:28px 10px;font-size:14px}
+  .saved-item{border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin-top:10px;background:#FFFBF5}
+  .saved-item b{font-size:14.5px}
+  .saved-item small{color:var(--muted);display:block;font-size:12.5px}
+  .steps{counter-reset:step;margin-top:8px}
+  .steps li{list-style:none;position:relative;padding:0 0 16px 38px;font-size:14.5px}
+  .steps li::before{counter-increment:step;content:counter(step);position:absolute;left:0;top:0;width:26px;height:26px;border-radius:50%;background:var(--orange);color:#fff;font-weight:800;font-size:13px;display:flex;align-items:center;justify-content:center}
+  .steps li b{display:block;font-size:15px}
+  footer{margin-top:26px;text-align:center;color:var(--muted);font-size:12.5px}
+  .hidden{display:none!important}
+  .alert{background:#FEF3C7;border:1px solid #FDE68A;color:#92400E;border-radius:10px;padding:10px 12px;font-size:13px;margin-top:12px}
+  @media(max-width:520px){.row{grid-template-columns:1fr}header h1{font-size:22px}}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap" style="padding-bottom:0">
+    <span class="badge">SHOPEE &bull; MERCADO LIVRE &bull; VEO 3 / FLOW</span>
+    <h1>Gerador de Prompts para Afiliados</h1>
+    <p>Cole o link do produto e gere os prompts prontos para criar o vídeo no Google Flow (Veo 3). Sem gerar vídeo aqui dentro: mais leve, mais rápido e mais barato.</p>
+  </div>
+</header>
+
+<div class="wrap">
+  <nav>
+    <button id="tabBtnGerar" class="active" onclick="showTab('gerar')">Gerar prompts</button>
+    <button id="tabBtnMeus" onclick="showTab('meus')">Meus prompts</button>
+    <button id="tabBtnComo" onclick="showTab('como')">Como usar no Flow</button>
+  </nav>
+
+  <!-- ============ ABA GERAR ============ -->
+  <section id="tab-gerar">
+    <div class="card">
+      <h2>1. Cole o link do produto</h2>
+      <p class="sub">Shopee ou Mercado Livre. O app identifica a loja e tenta ler o nome do produto pelo link — confirme os dados antes de gerar.</p>
+      <label for="link">Link do produto</label>
+      <input type="url" id="link" placeholder="https://shopee.com.br/... ou https://produto.mercadolivre.com.br/...">
+      <button class="btn ghost" onclick="lerLink()">Ler link</button>
+      <div id="linkMsg" class="hint"></div>
+      <div class="alert">A Shopee e o Mercado Livre bloqueiam a leitura automática de parte dos anúncios. Quando isso acontecer, o nome e os benefícios ficam para você confirmar — o app nunca inventa dados do produto.</div>
+    </div>
+
+    <div class="card">
+      <h2>2. Confirme o produto</h2>
+      <p class="sub">Essas informações vão para dentro dos prompts. Sem preço no texto na tela nem na legenda — regra de afiliado.</p>
+      <label for="nome">Nome do produto</label>
+      <input type="text" id="nome" placeholder="Ex.: Mini Processador Elétrico 250ml">
+      <label for="benef1">Benefício 1 (o principal)</label>
+      <input type="text" id="benef1" placeholder="Ex.: tritura em segundos, sem esforço">
+      <label for="benef2">Benefício 2</label>
+      <input type="text" id="benef2" placeholder="Ex.: 3 lâminas de inox">
+      <label for="benef3">Benefício 3</label>
+      <input type="text" id="benef3" placeholder="Ex.: recarregável por USB">
+      <div class="row">
+        <div>
+          <label for="nicho">Nicho</label>
+          <select id="nicho">
+            <option value="cozinha">Cozinha</option>
+            <option value="casa">Casa e organização</option>
+            <option value="beleza">Beleza e cuidado</option>
+            <option value="moda">Moda feminina</option>
+            <option value="pets">Pets</option>
+            <option value="tech">Tech e acessórios</option>
+            <option value="fitness">Fitness e saúde</option>
+            <option value="kids">Crianças</option>
+          </select>
+        </div>
+        <div>
+          <label for="tom">Tom do vídeo</label>
+          <select id="tom">
+            <option value="direto">Direto e vendedor</option>
+            <option value="divertido">Divertido</option>
+            <option value="emotivo">Emotivo / história</option>
+            <option value="prova">Prova e demonstração</option>
+          </select>
+        </div>
+      </div>
+      <div class="row">
+        <div>
+          <label for="voz">Voz da narração</label>
+          <select id="voz">
+            <option value="feminina">Feminina</option>
+            <option value="masculina">Masculina</option>
+          </select>
+        </div>
+        <div>
+          <label for="cenas">Quantidade de cenas</label>
+          <select id="cenas">
+            <option value="4">4 cenas (recomendado)</option>
+            <option value="3">3 cenas (curto)</option>
+            <option value="5">5 cenas (completo)</option>
+          </select>
+        </div>
+      </div>
+      <button class="btn" onclick="gerar()">Gerar prompts do vídeo</button>
+      <button class="btn ghost" onclick="demo()">Ver demonstração (mini processador)</button>
+    </div>
+
+    <div id="resultado"></div>
+  </section>
+
+  <!-- ============ ABA MEUS PROMPTS ============ -->
+  <section id="tab-meus" class="hidden">
+    <div class="card">
+      <h2>Meus prompts</h2>
+      <p class="sub">Os pacotes que você gerou ficam salvos neste navegador. Toque para abrir de novo.</p>
+      <div id="listaSalvos"></div>
+    </div>
+  </section>
+
+  <!-- ============ ABA COMO USAR ============ -->
+  <section id="tab-como" class="hidden">
+    <div class="card">
+      <h2>Como criar o vídeo no Flow (Veo 3)</h2>
+      <p class="sub">Do prompt pronto ao vídeo postado, em 5 passos.</p>
+      <ol class="steps">
+        <li><b>1. Copie o prompt da cena</b>Use o botão “Copiar prompt” em cada cena, ou “Copiar tudo” para levar o pacote completo.</li>
+        <li><b>2. Abra o Google Flow</b>Em flow.google, crie um novo projeto e escolha Veo 3. Cole o prompt da cena 1.</li>
+        <li><b>3. Gere cena por cena</b>Gere um vídeo por cena, sempre com o mesmo produto. Use a última imagem da cena anterior como referência da próxima, para manter a continuidade.</li>
+        <li><b>4. Junte no CapCut</b>Importe os clipes na ordem, corte as sobras e adicione o texto na tela que o app gerou (sem preço).</li>
+        <li><b>5. Poste com a legenda</b>Copie a legenda com SEO e as hashtags do app. Coloque o link de afiliado na bio ou na primeira resposta, nunca direto no post.</li>
+      </ol>
+      <div class="alert">Dica: no Flow, a fala em português já vem dentro do prompt, entre aspas — o Veo 3 gera a voz junto com o vídeo.</div>
+    </div>
+  </section>
+
+  <footer>
+    Gerador de Prompts para Afiliados &bull; Os prompts são gerados a partir de modelos prontos — revise o texto antes de postar.
+  </footer>
+</div>
+
+<script>
+/* ---------- utilidades ---------- */
+function $(id){ return document.getElementById(id); }
+function esc(s){ return (s||"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;"); }
+function hash(s){ var h=0; for(var i=0;i<s.length;i++){ h=(h*31+s.charCodeAt(i))>>>0; } return h; }
+function pick(arr, seed){ return arr[seed % arr.length]; }
+
+function showTab(t){
+  ["gerar","meus","como"].forEach(function(k){
+    $("tab-"+k).classList.toggle("hidden", k!==t);
+    $("tabBtn"+k.charAt(0).toUpperCase()+k.slice(1)).classList.toggle("active", k===t);
+  });
+  if(t==="meus") renderSalvos();
+}
+
+/* ---------- leitura do link ---------- */
+function detectarLoja(url){
+  if(/shopee\.com/i.test(url)) return "Shopee";
+  if(/mercadolivre\.com/i.test(url)) return "Mercado Livre";
+  return "";
+}
+function titleCase(s){
+  return s.split(" ").map(function(w){
+    return w ? w.charAt(0).toUpperCase() + w.slice(1) : w;
+  }).join(" ");
+}
+function nomeDoSlug(url){
+  try{
+    var u = decodeURIComponent(url).split("?")[0].split("#")[0];
+    var partes = u.replace(/^https?:\/\//i, "").split("/").filter(Boolean);
+    partes.shift(); // tira o host
+    var cand = "";
+    for(var i=partes.length-1;i>=0;i--){
+      var p = partes[i]
+        .replace(/^MLB-\d+-/i, "")
+        .replace(/-_JM$/i, "")
+        .replace(/-i\.\d+\.\d+$/, "")
+        .replace(/-p-.*/, "");
+      if(!p || p.length < 4) continue;
+      if(/^\d+$/.test(p)) continue;
+      if(/^(produto|item|opaanlp|shopee|mercadolivre)$/i.test(p)) continue;
+      cand = p; break;
+    }
+    if(!cand) return "";
+    cand = cand.replace(/[-_]+/g, " ").replace(/\s+/g, " ").trim();
+    return titleCase(cand);
+  }catch(e){ return ""; }
+}
+function lerLink(){
+  var url = $("link").value.trim();
+  if(!url){ $("linkMsg").textContent = "Cole o link do produto primeiro."; return; }
+  var loja = detectarLoja(url);
+  var nome = nomeDoSlug(url);
+  if(nome) $("nome").value = nome;
+  $("linkMsg").textContent = loja
+    ? "Loja identificada: " + loja + (nome ? " — nome lido do link. Confira e complete os benefícios abaixo." : " — não consegui ler o nome do link. Digite o nome e os benefícios abaixo.")
+    : "Não reconheci Shopee nem Mercado Livre neste link — mas você pode preencher o nome e os benefícios e gerar mesmo assim.";
+}
+
+/* ---------- modelos de roteiro ---------- */
+var GANCHOS = {
+  direto: [
+    "Para de rolar, porque isso aqui vai facilitar sua vida.",
+    "Você ainda faz isso do jeito difícil? Olha isso.",
+    "Eu testei e não acreditei no resultado."
+  ],
+  divertido: [
+    "Meu único arrependimento é não ter comprado antes.",
+    "Isso aqui parece mágica, mas é só {produto}.",
+    "Quem inventou isso merece um prêmio."
+  ],
+  emotivo: [
+    "Era exatamente isso que faltava na minha rotina.",
+    "Um detalhe pequeno que mudou meu dia a dia.",
+    "Depois disso, não consigo mais viver sem."
+  ],
+  prova: [
+    "Olha o antes e o depois — sem truque, sem edição.",
+    "Testei na hora, do jeito que chegou, e olha só.",
+    "Vou provar em 5 segundos por que todo mundo quer um."
+  ]
+};
+var PROBLEMAS = [
+  "Sabe quando você perde tempo com {dor}? Pois é, eu também perdia.",
+  "Quem nunca passou por isso: {dor}. Cansativo, né?",
+  "O problema não é você — é que ninguém te mostrou o jeito fácil."
+];
+var DEMOS = [
+  "Olha só como funciona: {b1}, {b2} e ainda {b3}.",
+  "Repara: {b1}. E o melhor — {b2}, {b3}.",
+  "É só usar e pronto: {b1}, {b2}, {b3}. Simples assim."
+];
+var CTAS = [
+  "Corre que o link tá na bio — e o botão laranja é por aqui.",
+  "Garanta o seu no link da bio antes que acabe.",
+  "O link tá na bio, é só clicar no botão laranja."
+];
+var CAPAS = [
+  "VOCÊ PRECISA VER ISSO",
+  "TESTEI E APROVEI",
+  "O ACHADINHO DO MOMENTO",
+  "NÃO COMPRE ANTES DE VER",
+  "ISSO MUDA TUDO"
+];
+var HASHTAGS = {
+  cozinha:["#achadinhos","#cozinha","#utilidades","#shopee","#mercadolivre"],
+  casa:["#achadinhos","#casaorganizada","#lar","#shopee","#mercadolivre"],
+  beleza:["#beleza","#autocuidado","#achadinhos","#shopee","#mercadolivre"],
+  moda:["#modafeminina","#lookdodia","#achadinhos","#shopee","#mercadolivre"],
+  pets:["#pet","#achadinhos","#caesegatos","#shopee","#mercadolivre"],
+  tech:["#tech","#achadinhos","#gadgets","#shopee","#mercadolivre"],
+  fitness:["#fitness","#saude","#achadinhos","#shopee","#mercadolivre"],
+  kids:["#infantil","#maedeprimeiraviagem","#achadinhos","#shopee","#mercadolivre"]
+};
+var CENARIOS = {
+  cozinha:"bright modern kitchen, natural daylight",
+  casa:"bright organized living room, natural daylight",
+  beleza:"bright clean bathroom vanity, soft daylight",
+  moda:"bright minimalist bedroom with full-length mirror, natural daylight",
+  pets:"bright cozy living room, natural daylight",
+  tech:"clean modern desk setup, soft daylight",
+  fitness:"bright home gym corner, natural daylight",
+  kids:"bright cheerful kids room, natural daylight"
+};
+var DOR = {
+  cozinha:"demorar uma eternidade para preparar as coisas na cozinha",
+  casa:"a bagunça tomando conta da casa",
+  beleza:"gastar uma fortuna com produtos que não funcionam",
+  moda:"não ter nada que vista bem para sair",
+  pets:"a bagunça e os pelos por todo lado",
+  tech:"ficar sem bateria ou sem praticidade no dia a dia",
+  fitness:"não conseguir manter a rotina de treino em casa",
+  kids:"a correria para cuidar de tudo ao mesmo tempo"
+};
+
+/* ---------- geração ---------- */
+function gerar(){
+  var nome = $("nome").value.trim();
+  var b1 = $("benef1").value.trim(), b2 = $("benef2").value.trim(), b3 = $("benef3").value.trim();
+  if(!nome){ alert("Digite o nome do produto antes de gerar."); $("nome").focus(); return; }
+  if(!b1){ b1 = "prático e fácil de usar"; }
+  var nicho = $("nicho").value, tom = $("tom").value, voz = $("voz").value;
+  var nCenas = parseInt($("cenas").value, 10);
+  var seed = hash(nome.toLowerCase());
+  var gancho = pick(GANCHOS[tom], seed).replaceAll("{produto}", nome);
+  var problema = pick(PROBLEMAS, seed+1).replaceAll("{dor}", DOR[nicho]);
+  var demoTxt = pick(DEMOS, seed+2).replaceAll("{b1}", b1).replaceAll("{b2}", b2 || b1).replaceAll("{b3}", b3 || b2 || b1);
+  var cta = pick(CTAS, seed+3);
+  var cenario = CENARIOS[nicho];
+  var vozTxt = voz === "feminina" ? "young Brazilian woman" : "young Brazilian man";
+
+  var cenas = [];
+  cenas.push({ titulo:"Cena 1 — Gancho", narracao: gancho, texto:"Você precisa ver isso!", prompt:
+    "Vertical 9:16 UGC-style video, 4 seconds, " + vozTxt + " holds up the " + nome + " close to the camera in a " + cenario + ", energetic and surprising, no face visible, photorealistic product, exact product match. Spoken line in Brazilian Portuguese: \"" + gancho + "\"" });
+  cenas.push({ titulo:"Cena 2 — Problema", narracao: problema, texto:"Chega de perder tempo!", prompt:
+    "Vertical 9:16 UGC-style video, 4 seconds, " + vozTxt + " shows the everyday struggle in a " + cenario + ", relatable and real, no face visible, photorealistic. Spoken line in Brazilian Portuguese: \"" + problema + "\"" });
+  cenas.push({ titulo:"Cena 3 — Demonstração", narracao: demoTxt, texto:"Olha como é fácil!", prompt:
+    "Vertical 9:16 UGC-style video, 5 seconds, close-up hands demonstrating the " + nome + " in a " + cenario + ", " + b1 + ", clear and satisfying, no face visible, photorealistic product, exact product match. Spoken line in Brazilian Portuguese: \"" + demoTxt + "\"" });
+  if(nCenas >= 4){
+    cenas.push({ titulo:"Cena 4 — Prova / Detalhe", narracao:"Repara nesse detalhe: " + (b2 || b1) + ". E ainda " + (b3 || b2 || b1) + ".", texto:"Detalhe que faz diferença!", prompt:
+      "Vertical 9:16 UGC-style video, 4 seconds, extreme close-up of the " + nome + " showing its best detail in a " + cenario + ", satisfying slow movement, no face visible, photorealistic product, exact product match. Spoken line in Brazilian Portuguese: \"Repara nesse detalhe: " + (b2 || b1) + ".\"" });
+  }
+  if(nCenas >= 5){
+    cenas.push({ titulo:"Cena 5 — Antes / Depois", narracao:"Antes era assim… e agora, com " + nome + ", olha a diferença.", texto:"Antes x Depois!", prompt:
+      "Vertical 9:16 UGC-style video, 4 seconds, side-by-side before and after using the " + nome + " in a " + cenario + ", clear transformation, no face visible, photorealistic product, exact product match. Spoken line in Brazilian Portuguese: \"Antes era assim, e agora olha a diferença.\"" });
+  }
+  cenas.push({ titulo:"Cena " + (cenas.length+1) + " — CTA", narracao: cta, texto:"Link na bio!", prompt:
+    "Vertical 9:16 UGC-style video, 4 seconds, " + vozTxt + " points to the link area while holding the " + nome + " in a " + cenario + ", friendly and inviting, no face visible, photorealistic product, exact product match. Spoken line in Brazilian Portuguese: \"" + cta + "\"" });
+
+  var promptCompleto = "Vertical 9:16 UGC-style video, 15 seconds, " + vozTxt + " presents the " + nome + " in a " + cenario + ", 4 scenes in one continuous take: hook, problem, demonstration and call to action, " + b1 + ", " + (b2 || "") + ", no face visible, photorealistic product, exact product match. Spoken lines in Brazilian Portuguese: \"" + gancho + " " + problema + " " + demoTxt + " " + cta + "\"";
+  var legenda = nome + " — " + b1 + "! " + (b2 ? b2 + " e " + (b3 || "") + ". " : "") + "Garanta o seu no link da bio. " + HASHTAGS[nicho].join(" ");
+  var capas = [pick(CAPAS, seed), pick(CAPAS, seed+1), pick(CAPAS, seed+2)];
+
+  var pacote = { nome:nome, nicho:nicho, tom:tom, data:new Date().toISOString(), cenas:cenas, promptCompleto:promptCompleto, legenda:legenda, capas:capas };
+  salvar(pacote);
+  mostrarResultado(pacote);
+  $("resultado").scrollIntoView({ behavior:"smooth" });
+}
+
+function mostrarResultado(p){
+  var html = '<div class="card"><span class="tag">PACOTE PRONTO</span><h2>' + esc(p.nome) + '</h2><p class="sub">Copie cena por cena para o Flow, ou leve o pacote completo.</p><div class="copyrow"><button class="copybtn" onclick="copiarTexto(this, document.getElementById(\'txt-tudo\').innerText)">Copiar tudo</button><button class="copybtn" onclick="copiarTexto(this, document.getElementById(\'txt-legenda\').innerText)">Copiar legenda</button></div><div id="txt-tudo" style="display:none"></div></div>';
+  var tudo = [];
+  p.cenas.forEach(function(c, i){
+    tudo.push(c.titulo + "\nNarração: " + c.narracao + "\nTexto na tela: " + c.texto + "\nPrompt: " + c.prompt);
+    html += '<div class="card"><span class="tag">' + esc(c.titulo.toUpperCase()) + '</span>'
+      + '<div class="lbl" style="margin-top:2px">Narração (PT-BR)</div><p>' + esc(c.narracao) + '</p>'
+      + '<div class="lbl">Texto na tela</div><p><b>' + esc(c.texto) + '</b></p>'
+      + '<div class="lbl">Prompt do vídeo (Veo 3 / Flow)</div><p class="prompt" id="prompt-' + i + '">' + esc(c.prompt) + '</p>'
+      + '<div class="copyrow"><button class="copybtn" onclick="copiarTexto(this, document.getElementById(\'prompt-' + i + '\').innerText)">Copiar prompt</button></div></div>';
+  });
+  tudo.push("PROMPT COMPLETO (vídeo inteiro de uma vez):\n" + p.promptCompleto);
+  tudo.push("LEGENDA:\n" + p.legenda);
+  tudo.push("TEXTOS DE CAPA:\n" + p.capas.join(" | "));
+  html += '<div class="card"><span class="tag">PROMPT COMPLETO</span><p class="sub">Para gerar o vídeo inteiro de uma só vez no Flow.</p><p class="prompt" id="prompt-full">' + esc(p.promptCompleto) + '</p><div class="copyrow"><button class="copybtn" onclick="copiarTexto(this, document.getElementById(\'prompt-full\').innerText)">Copiar prompt completo</button></div></div>';
+  html += '<div class="card"><span class="tag">LEGENDA COM SEO</span><p id="txt-legenda">' + esc(p.legenda) + '</p><div class="copyrow"><button class="copybtn" onclick="copiarTexto(this, document.getElementById(\'txt-legenda\').innerText)">Copiar legenda</button></div></div>';
+  html += '<div class="card"><span class="tag">TEXTOS DE CAPA</span><p>' + p.capas.map(esc).join("<br>") + '</p></div>';
+  $("resultado").innerHTML = html;
+  var tudoEl = document.getElementById("txt-tudo");
+  if(tudoEl) tudoEl.innerText = tudo.join("\n\n");
+}
+
+function copiarTexto(btn, texto){
+  function ok(){ btn.classList.add("done"); var t = btn.textContent; btn.textContent = "Copiado!"; setTimeout(function(){ btn.classList.remove("done"); btn.textContent = t; }, 1600); }
+  if(navigator.clipboard && navigator.clipboard.writeText){ navigator.clipboard.writeText(texto).then(ok).catch(function(){ fallback(); }); }
+  else fallback();
+  function fallback(){
+    var ta = document.createElement("textarea"); ta.value = texto; document.body.appendChild(ta); ta.select();
+    try{ document.execCommand("copy"); ok(); }catch(e){}
+    document.body.removeChild(ta);
+  }
+}
+
+/* ---------- biblioteca local ---------- */
+function salvar(p){
+  try{
+    var lista = JSON.parse(localStorage.getItem("gpafiliados") || "[]");
+    lista.unshift(p);
+    localStorage.setItem("gpafiliados", JSON.stringify(lista.slice(0, 50)));
+  }catch(e){}
+}
+function renderSalvos(){
+  var lista = [];
+  try{ lista = JSON.parse(localStorage.getItem("gpafiliados") || "[]"); }catch(e){}
+  if(!lista.length){ $("listaSalvos").innerHTML = '<div class="empty">Nenhum pacote salvo ainda. Gere seu primeiro pacote na aba “Gerar prompts”.</div>'; return; }
+  $("listaSalvos").innerHTML = lista.map(function(p, i){
+    var d = new Date(p.data);
+    var dataTxt = d.toLocaleDateString("pt-BR") + " às " + d.toLocaleTimeString("pt-BR", {hour:"2-digit", minute:"2-digit"});
+    return '<div class="saved-item"><b>' + esc(p.nome) + '</b><small>' + dataTxt + ' &bull; ' + p.cenas.length + ' cenas</small><div class="copyrow"><button class="copybtn" onclick="abrirSalvo(' + i + ')">Abrir</button><button class="copybtn" onclick="apagarSalvo(' + i + ')">Excluir</button></div></div>';
+  }).join("");
+}
+function abrirSalvo(i){
+  try{
+    var lista = JSON.parse(localStorage.getItem("gpafiliados") || "[]");
+    var p = lista[i]; if(!p) return;
+    showTab("gerar"); mostrarResultado(p);
+    $("resultado").scrollIntoView({ behavior:"smooth" });
+  }catch(e){}
+}
+function apagarSalvo(i){
+  try{
+    var lista = JSON.parse(localStorage.getItem("gpafiliados") || "[]");
+    lista.splice(i, 1);
+    localStorage.setItem("gpafiliados", JSON.stringify(lista));
+    renderSalvos();
+  }catch(e){}
+}
+
+/* ---------- demonstração ---------- */
+function demo(){
+  $("link").value = "https://shopee.com.br/Mini-Processador-Elétrico-250ml-3-Lâminas-Inox-Recarregável-USB-i.1003085235.18996959926";
+  $("nome").value = "Mini Processador Elétrico 250ml";
+  $("benef1").value = "tritura em segundos, sem esforço";
+  $("benef2").value = "3 lâminas de inox";
+  $("benef3").value = "recarregável por USB";
+  $("nicho").value = "cozinha";
+  $("tom").value = "direto";
+  $("linkMsg").textContent = "Exemplo carregado: mini processador da Shopee. É só tocar em “Gerar prompts do vídeo”.";
+  gerar();
+}
+</script>
+</body>
+</html>
